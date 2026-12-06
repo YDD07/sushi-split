@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sushi and D&amp;B Split</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, clear, money tool. IDEA: a receipt torn into ten stubs. PICTURE: live paid tracker up top.
+   COLOUR and TYPE: white paper, ink black, salmon accent, green for paid; Inter Tight + Inter. LAYOUT: tracker, then person cards. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ec,#141414);--paper:light-dark(#fff,#1f1f1f);--ink:light-dark(#151515,#f1f1f1);--mute:light-dark(#6b6b6b,#a3a3a3);--line:light-dark(#e6e2dc,#333);--acc:#f26b4f;--ok:light-dark(#1f8a4c,#4ccb7f);--okbg:light-dark(#e8f6ee,#17301f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;margin:0;line-height:1.05;text-wrap:balance}
+.wrap{max-width:860px;margin:0 auto;padding:clamp(20px,4vw,48px) 16px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px}
+.top h1{font-size:clamp(28px,5vw,40px)}
+.sub{color:var(--mute);margin:6px 0 18px}
+.bar{height:14px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .4s}
+.live{margin:10px 0 0;font-size:14px;color:var(--mute)}
+.live.on::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:7px;vertical-align:1px}
+.row input:disabled{cursor:default;opacity:.85}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:14px}
+.stats b{display:block;font:700 26px/1.1 "Inter Tight",sans-serif}
+.stats span{color:var(--mute);font-size:14px}
+.pay{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:var(--acc);color:#fff;border-radius:14px;padding:14px 16px;margin:0 0 18px}
+.pay span{font-size:14px;opacity:.9;display:block}
+.pay b{font:700 clamp(17px,4vw,20px)/1.2 "Inter Tight",sans-serif;overflow-wrap:anywhere}
+.pay button{margin-left:auto;font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border:0;border-radius:10px;background:#fff;color:#151515;cursor:pointer}
+.bills{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-top:18px}
+.bill{border:1px dashed var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
+.bill strong{display:block;font-size:15px}
+.bill div{display:flex;justify-content:space-between;color:var(--mute)}
+</style>
+<section class="top">
+  <h1>Who owes what</h1>
+  <p class="sub">Sake Sushi (Dec 5) + Dave &amp; Buster's. Find your name, send your total, and you'll get a green check once it lands.</p>
+  <div class="pay"><div><span>Send your e-Transfer to</span><b id="em">yatindh2002@gmail.com</b></div><button id="cp" type="button">Copy email</button></div>
+  <div class="bar"><i id="fill"></i></div>
+  <p class="live" id="live">Loading payment status…</p>
+  <div class="stats">
+    <div><b id="paidN" class="num">0 / 10</b><span>people paid</span></div>
+    <div><b id="paidAmt" class="num">$0.00</b><span>collected</span></div>
+    <div><b id="left" class="num">$0.00</b><span>still owed</span></div>
+  </div>
+  <div class="bills">
+    <div class="bill"><strong>Sake Sushi</strong>
+      <div><span>Subtotal</span><span class="num">$385.40</span></div>
+      <div><span>HST 13%</span><span class="num">$50.10</span></div>
+      <div><span>Tip 15% (on subtotal)</span><span class="num">$57.81</span></div>
+      <div><span><b>Total</b></span><span class="num"><b>$493.31</b></span></div>
+    </div>
+    <div class="bill"><strong>Dave &amp; Buster's</strong>
+      <div><span>Total</span><span class="num">$71.19</span></div>
+      <div><span>Split 10 ways</span><span class="num">$7.12 each</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.list{display:grid;gap:10px;margin-top:22px}
+.p{background:var(--paper);border:1px solid var(--line);border-radius:14px;transition:background .2s,border-color .2s}
+.p.done{background:var(--okbg);border-color:var(--ok)}
+.row{display:flex;align-items:center;gap:14px;padding:14px 16px}
+.row label{display:flex;align-items:center;gap:14px;flex:1;cursor:pointer}
+.row input{appearance:none;width:28px;height:28px;flex:none;border:2px solid var(--mute);border-radius:8px;display:grid;place-content:center;cursor:pointer;margin:0}
+.row input:checked{background:var(--ok);border-color:var(--ok)}
+.row input:checked::after{content:"";width:8px;height:14px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.row input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.nm{font-weight:600;font-size:17px}
+.tag{font-size:12px;color:var(--mute);display:block}
+.amt{font:700 22px/1 "Inter Tight",sans-serif}
+.p.done .amt{color:var(--ok)}
+details{border-top:1px solid var(--line);padding:0 16px}
+summary{cursor:pointer;color:var(--mute);font-size:14px;padding:10px 0;min-height:44px;display:flex;align-items:center}
+.br{padding:0 0 14px;font-size:14px}
+.br div{display:flex;justify-content:space-between;padding:3px 0}
+.br .sum{border-top:1px solid var(--line);margin-top:4px;padding-top:6px;font-weight:600}
+.br .tot{font-weight:700;font-size:15px}
+</style>
+<section class="list" id="list"></section>
+
+<style>
+.note{color:var(--mute);font-size:14px;margin-top:22px;line-height:1.6}
+.note p{margin:0 0 8px}
+.reset{margin-top:6px;font:inherit;font-size:14px;padding:10px 16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+</style>
+<section class="note">
+  <p><b>How it's split:</b> everyone pays for their own dinner ($35.99). Diet Cokes ($2.50) go to the 9 people who had one, so Omeir skips that. Yatin's $3 add-on is his alone, and it carries its own 13% HST ($0.39) and 15% tip ($0.45), so the add-on costs him $3.84 all in. HST and tip are worked out on each person's own items, so they line up exactly with the receipt.</p>
+  <p><b>Rounding:</b> each person is rounded to the cent, so the sushi shares add to $493.34 (3¢ over the bill) and D&amp;B adds to $71.20 (1¢ over).</p>
+  <button class="reset" id="reset" hidden>Clear</button>
+</section>
+
+</div>
+<script>
+{
+const DINNER=35.99,COKE=2.50,ADD=3.00,HST=.13,TIP=.15,DB=71.19,N=10;
+const ppl=[
+ {n:"Yatin",coke:1,add:1},{n:"Omeir",coke:0},{n:"Tanvir",coke:1},{n:"Vanessa",coke:1},{n:"Yuslan",coke:1},
+ {n:"Maxwell",coke:1},{n:"Noah",coke:1},{n:"Sharan",coke:1},{n:"Elias",coke:1},{n:"Luvesh",coke:1}];
+const r2=x=>Math.round(x*100+1e-9)/100, $=x=>"$"+x.toFixed(2);
+const dbShare=r2(DB/N);
+ppl.forEach(p=>{
+  p.sub=DINNER+(p.coke?COKE:0)+(p.add?ADD:0);
+  p.tax=p.sub*HST; p.tip=p.sub*TIP;
+  p.sushi=r2(p.sub+p.tax+p.tip);
+  p.db=dbShare; p.total=r2(p.sushi+p.db);
+});
+let paid={};
+const liveEl=document.getElementById("live");
+const say=(t,on)=>{liveEl.textContent=t;liveEl.classList.toggle("on",!!on)};
+const list=document.getElementById("list");
+const line=(a,b,c="")=>`<div class="${c}"><span>${a}</span><span class="num">${b}</span></div>`;
+list.innerHTML=ppl.map((p,i)=>{
+  const t=[p.add?"Extra $3 add-on":"",p.coke?"":"No Diet Coke"].filter(Boolean).join(" · ");
+  return `<article class="p" id="p${i}">
+   <div class="row"><label><input type="checkbox" id="c${i}" aria-label="${p.n} paid">
+     <span style="flex:1"><span class="nm">${p.n}</span>${t?`<span class="tag">${t}</span>`:""}</span></label>
+     <span class="amt num">${$(p.total)}</span></div>
+   <details><summary>See breakdown</summary><div class="br">
+     ${line("Adult dinner",$(DINNER))}
+     ${p.coke?line("Diet Coke",$(COKE)):""}
+     ${p.add?line("Add-on",$(ADD)):""}
+     ${line("HST 13%",$(r2(p.tax)))}
+     ${line("Tip 15%",$(r2(p.tip)))}
+     ${line("Sushi share",$(p.sushi),"sum")}
+     ${line("Dave &amp; Buster's share",$(p.db))}
+     ${line("Total to send",$(p.total),"sum tot")}
+   </div></details></article>`}).join("");
+const grand=r2(ppl.reduce((s,p)=>s+p.total,0));
+function upd(){
+  let n=0,amt=0;
+  ppl.forEach((p,i)=>{const on=!!paid[p.n];document.getElementById("c"+i).checked=on;
+    document.getElementById("p"+i).classList.toggle("done",on);if(on){n++;amt+=p.total}});
+  document.getElementById("paidN").textContent=n+" / "+N;
+  document.getElementById("paidAmt").textContent=$(r2(amt));
+  document.getElementById("left").textContent=$(r2(grand-amt));
+  document.getElementById("fill").style.width=(n/N*100)+"%";
+}
+ppl.forEach((p,i)=>document.getElementById("c"+i).disabled=true);
+document.getElementById("reset").hidden=true;
+upd();
+let ok=false;
+async function poll(){
+  try{const r=await fetch("status.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;
+    const d=await r.json();paid={};ppl.forEach(p=>{if(d&&d[p.n]===true)paid[p.n]=true});upd();ok=true;
+    say("Live: Yatin marks you paid when your e-Transfer lands. This page refreshes on its own.",true)}
+  catch(e){if(!ok)say("Couldn't load payment status yet. Retrying…")}
+}
+poll();setInterval(poll,20000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
+document.getElementById("cp").addEventListener("click",async e=>{const b=e.target;try{await navigator.clipboard.writeText("yatindh2002@gmail.com");b.textContent="Copied!"}catch(err){const r=document.createRange();r.selectNodeContents(document.getElementById("em"));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent="Selected"}setTimeout(()=>b.textContent="Copy email",1800)});
+}
+</script>
+</body>
+</html>
